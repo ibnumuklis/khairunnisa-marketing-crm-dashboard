@@ -24,7 +24,7 @@ export default async function Home() {
   const {data:roleData} = await supabase.from("user_roles").select("role,is_active").eq("user_id",claimsData.claims.sub).maybeSingle();
   if (!roleData?.is_active) return <main className="flex min-h-screen items-center justify-center p-6"><section className="max-w-lg rounded-2xl border border-slate-200 bg-white p-8"><h1 className="text-2xl font-bold">Akses belum diaktifkan</h1><p className="mt-3 text-sm leading-6 text-slate-500">Akun berhasil dikenali, tetapi belum memperoleh peran aktif. Administrator perlu menetapkan peran Team, SPV, atau Management.</p><form action="/auth/signout" method="post" className="mt-5"><button className="rounded-lg bg-[#174b62] px-4 py-2 text-sm font-bold text-white">Keluar</button></form></section></main>;
   const roleLabel = roleData.role === "management" ? "Management" : roleData.role === "spv" ? "SPV" : "Team";
-  const [{data:programs},{data:activityRows},{data:campaignRows},{data:customerRows}] = await Promise.all([
+  const [{data:programs},{data:activityRows},{data:campaignRows}] = await Promise.all([
     supabase.from("programs").select("id",{count:"exact"}).eq("is_active",true),
     supabase.from("activities").select("id,status,progress"),
     supabase.from("campaigns").select("id,status"),
