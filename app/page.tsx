@@ -33,7 +33,8 @@ export default async function Home() {
     {count:leadCount},
     {count:membershipCount},
     {count:contentCount},
-    {count:transactionCount}
+    {count:transactionCount},
+    {count:orderExtractCount}
   ] = await Promise.all([
     supabase.from("programs").select("id",{count:"exact",head:true}).eq("is_active",true),
     supabase.from("activities").select("id,status,progress"),
@@ -42,7 +43,8 @@ export default async function Home() {
     supabase.from("leads").select("id",{count:"exact",head:true}),
     supabase.from("memberships").select("id",{count:"exact",head:true}),
     supabase.from("content_metrics").select("id",{count:"exact",head:true}),
-    supabase.from("transactions").select("id",{count:"exact",head:true})
+    supabase.from("transactions").select("id",{count:"exact",head:true}).eq("revenue_eligible",true),
+    supabase.from("transactions").select("id",{count:"exact",head:true}).eq("source_system","pdf_order_extract").eq("revenue_eligible",false)
   ]);
   const activityCount=activityRows?.length??0;
   const completed=(activityRows??[]).filter((r)=>r.status==="completed").length;
@@ -60,10 +62,11 @@ export default async function Home() {
           ["Aktivitas tercatat",String(activityCount),`${completed} aktivitas selesai`],
           ["Rata-rata progres",`${avgProgress}%`,"Berdasarkan aktivitas yang dapat diakses"],
           ["Campaign tercatat",String(campaignCount??0),"Campaign dalam database"],
-          ["Customer terlihat",String(customerCount??0),"Sesuai hak akses peran"],
-          ["Leads terlihat",String(leadCount??0),"Sesuai hak akses peran"],
-          ["Konten tercatat",String(contentCount??0),"Posting resmi dan kreator dipisahkan"],
-          ["Membership / transaksi",`${visibleMembershipCount} / ${visibleTransactionCount}`,"Hanya untuk SPV dan Management"]
+          ["Master kontak",String(customerCount??0),"Bukan jumlah pelanggan aktif terverifikasi"],
+          ["Leads tercatat",String(leadCount??0),"Perlu verifikasi nomor dan status"],
+          ["Konten tercatat",String(contentCount??0),"Akun resmi dan kreator dipisahkan"],
+          ["Membership / POS terverifikasi",`${visibleMembershipCount} / ${visibleTransactionCount}`,"Hanya data anggota dan transaksi yang tersedia"],
+          ["Order PDF belum direkonsiliasi",String(["spv","management"].includes(roleData.role) ? orderExtractCount??0 : "—"),"Tidak dihitung sebagai pendapatan"]
         ].map(([label,value,note])=><div key={label} className="rounded-2xl border border-[#e7edf1] bg-white p-5 shadow-sm"><p className="text-xs font-medium text-slate-500">{label}</p><p className="mt-3 text-2xl font-extrabold tracking-tight">{value}</p><p className="mt-2 text-xs text-slate-400">{note}</p></div>)}
       </div>
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">Modul aplikasi</h2><p className="mt-1 text-sm text-slate-500">Delapan area pengelolaan operasional.</p></div><div className="flex flex-wrap gap-2">{["spv","management"].includes(roleData.role) && <Link href="/admin/integrations" className="inline-flex items-center gap-2 rounded-xl border border-[#e7edf1] bg-white px-3 py-2 text-xs font-semibold text-[#174b62]"><Plug size={15}/> Integrasi</Link>}{roleData.role==="management" && <Link href="/admin/users" className="inline-flex items-center gap-2 rounded-xl border border-[#e7edf1] bg-white px-3 py-2 text-xs font-semibold text-[#174b62]"><Users size={15}/> Pengguna</Link>}{roleData.role==="management" && <Link href="/admin/import" className="inline-flex items-center gap-2 rounded-xl bg-[#174b62] px-3 py-2 text-xs font-semibold text-white"><Database size={15}/> Data Import</Link>}</div></div>
