@@ -1,0 +1,88 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { getModule, getPanel, moduleRoles } from "@/lib/modules";
+
+function parseValue(value: FormDataEntryValue | null, type: string) {
+  if (typeof value !== "string" || value.trim() === "") return null;
+  if (type === "number") {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) throw new Error("Nilai angka tidak valid.");
+    return parsed;
+  }
+  if (type === "date" || type === "datetime-local") return type === "datetime-local" ? new Date(value).toISOString() : value;
+  return value.trim();
+}
+
+async function getActor() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (error || !userId) throw new Error("Sesi login tidak valid. Silakan masuk kembali.");
+  const { data: roleData, error: roleError } = await supabase.from("user_roles").select("role,is_active").eq("user_id", userId).maybeSingle();
+  if (roleError || !roleData?.is_active) throw new Error("Akun belum memiliki peran aktif.");
+  return { supabase, userId, role: roleData.role as string };
+}
+
+export async function saveModuleRecord(formData: FormData) {
+  const slug = String(formData.get("module") ?? "");
+  const table = String(formData.get("table") ?? "");
+  const recordId = String(formData.get("record_id") ?? "");
+  const module = getModule(slug);
+  const panel = getPanel(table);
+  if (!module || !panel || !module.panels.some((item) => item.table === table)) throw new Error("Modul atau tabel tidak dikenali.");
+  const allowedRoles = moduleRoles[table] ?? [];
+  const { supabase, userId, role } = await getActor();
+  if (!allowedRoles.includes(role)) throw new Error("Peran Anda tidak memiliki izin untuk mengubah data ini.");
+
+  const payload: Record<string, unknown> = {};
+  for (const field of panel.fields) {
+    if (field.hidden) continue;
+    const value = parseValue(formData.get(field.name), field.type);
+    if (field.required && (value === null || value === "")) throw new Error(`Kolom "${field.label}" wajib diisi.`);
+    if (field.type === "number" && value !== null) {
+      if (field.min !== undefined && Number(value) < field.min) throw new Error(`Kolom "${field.label}" di bawah batas minimum.`);
+      if (field.max !== undefined && Number(value) > field.max) throw new Error(`Kolom "${field.label}" melebihi batas maksimum.`);
+    }
+    if (value !== null) payload[field.name] = value;
+  }
+
+  if (table === "activities" || table === "leads" || table === "customers") {
+    if (role === "team") payload.owner_user_id = userId;
+    else if (table !== "customers" || !payload.owner_user_id) payload.owner_user_id = userId;
+  }
+  if (table === "activities" || table === "leads" || table === "customers" || table === "action_plans") payload.created_by = userId;
+  if (table === "kpi_actuals") {
+    const target = Number(payload.target_value ?? 0);
+    const actual = Number(payload.actual_value ?? 0);
+    if (payload.target_value !== undefined && payload.actual_value !== undefined && target !== 0) {
+      payload.achievement_rate = Math.round((actual / target) * 10000) / 100;
+    }
+    payload.entered_by = userId;
+  }
+  if (table === "transactions") {
+    const gross = Number(payload.gross_amount ?? 0);
+    const discount = Number(payload.discount_amount ?? 0);
+    const net = Number(payload.net_amount ?? (gross - discount));
+    if (net < 0 || discount > gross) throw new Error("Nilai transaksi tidak valid: diskon tidak boleh melebihi nilai bruto.");
+    payload.net_amount = net;
+  }
+  if (table === "content_metrics") payload.source = "manual";
+
+  if (recordId) {
+    const { error } = await supabase.from(table).update(payload).eq("id", recordId);
+    if (error) throw new Error(error.message);
+  } else {
+    const { error } = await supabase.from(table).insert(payload);
+    if (error) throw new Error(error.message);
+  }
+  revalidatePath("/");
+  revalidatePath(`/modules/${slug}`);
+}
+
+export async function signOut() {
+  const { supabase } = await getActor();
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+}
