@@ -19,10 +19,11 @@ async function Panel({ panel, moduleSlug, supabase, role }: { panel: DataPanel; 
   const refs = new Map<string,{value:string;label:string}[]>();
   for (const field of panel.fields.filter((f) => f.optionsTable)) {
     if (!field.optionsTable) continue;
-    const { data: refRows } = await supabase.from(field.optionsTable).select("id," + (field.optionLabel ?? "name")).limit(100);
-    refs.set(field.name, (refRows ?? []).map((row: Record<string,unknown>) => ({value:String(row.id),label:String(row[field.optionLabel ?? "name"] ?? row.id)})));
+    const valueKey = field.optionValue ?? "id";
+    const labelKey = field.optionLabel ?? "name";
+    const { data: refRows } = await supabase.from(field.optionsTable).select(valueKey + "," + labelKey).limit(100);
+    refs.set(field.name, (refRows ?? []).map((row: Record<string,unknown>) => ({value:String(row[valueKey]),label:String(row[labelKey] ?? row[valueKey])})));
   }
-  const { moduleRoles } = await import("@/lib/modules");
   const canWrite = (moduleRoles[panel.table] ?? []).includes(role);
   return <section className="overflow-hidden rounded-2xl border border-[#e7edf1] bg-white shadow-sm">
     <div className="border-b border-[#edf1f3] px-5 py-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-bold">{panel.title}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{panel.description}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500">{(data ?? []).length} data</span></div></div>
@@ -33,8 +34,8 @@ async function Panel({ panel, moduleSlug, supabase, role }: { panel: DataPanel; 
 
 export default async function ModulePage({ params }: { params: Promise<{slug:string}> }) {
   const {slug} = await params;
-  const module = getModule(slug);
-  if (!module) notFound();
+  const moduleConfig = getModule(slug);
+  if (!moduleConfig) notFound();
   const supabase = await createClient();
   const {data:claimsData} = await supabase.auth.getClaims();
   if (!claimsData?.claims?.sub) redirect("/login");
