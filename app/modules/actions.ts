@@ -29,9 +29,9 @@ export async function saveModuleRecord(formData: FormData) {
   const slug = String(formData.get("module") ?? "");
   const table = String(formData.get("table") ?? "");
   const recordId = String(formData.get("record_id") ?? "");
-  const module = getModule(slug);
+  const moduleConfig = getModule(slug);
   const panel = getPanel(table);
-  if (!module || !panel || !module.panels.some((item) => item.table === table)) throw new Error("Modul atau tabel tidak dikenali.");
+  if (!moduleConfig || !panel || !moduleConfig.panels.some((item) => item.table === table)) throw new Error("Modul atau tabel tidak dikenali.");
   const allowedRoles = moduleRoles[table] ?? [];
   const { supabase, userId, role } = await getActor();
   if (!allowedRoles.includes(role)) throw new Error("Peran Anda tidak memiliki izin untuk mengubah data ini.");
