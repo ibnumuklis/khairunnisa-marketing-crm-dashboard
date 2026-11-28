@@ -48,7 +48,7 @@ export async function saveModuleRecord(formData: FormData) {
     if (value !== null) payload[field.name] = value;
   }
 
-  if (["activities","leads","customers","action_plans"].includes(table)) {
+  if (["activities","leads","customers","action_plans","customer_interactions"].includes(table)) {
     if (role === "team") payload.owner_user_id = userId;
     else if (!recordId && !payload.owner_user_id) payload.owner_user_id = userId;
     if (!recordId) payload.created_by = userId;
@@ -66,7 +66,30 @@ export async function saveModuleRecord(formData: FormData) {
     }
     if (!recordId) payload.entered_by = userId;
   }
+  if (table === "customer_interactions") {
+    if (!recordId && !payload.owner_user_id) payload.owner_user_id = userId;
+    if (!recordId) payload.created_by = userId;
+    const direction = String(payload.direction ?? "");
+    const channel = String(payload.channel ?? "");
+    if (direction === "outbound" && ["whatsapp","email","instagram","facebook"].includes(channel)) {
+      let consent: { consent_status: string; communication_opt_out: boolean } | null = null;
+      if (payload.customer_id) {
+        const { data, error } = await supabase.from("customers").select("consent_status,communication_opt_out").eq("id", String(payload.customer_id)).maybeSingle();
+        if (error) throw new Error("Status persetujuan pelanggan tidak dapat diverifikasi.");
+        consent = data;
+      } else if (payload.lead_id) {
+        const { data, error } = await supabase.from("leads").select("consent_status,communication_opt_out").eq("id", String(payload.lead_id)).maybeSingle();
+        if (error) throw new Error("Status persetujuan prospek tidak dapat diverifikasi.");
+        consent = data;
+      }
+      if (!consent || consent.consent_status !== "opted_in" || consent.communication_opt_out) {
+        throw new Error("Interaksi pemasaran keluar diblokir. Pastikan persetujuan pelanggan tercatat sebagai opted_in dan tidak ada permintaan berhenti.");
+      }
+      payload.consent_checked = true;
+    }
+  }
   if (table === "transactions") {
+    if (!recordId) { payload.revenue_eligible = false; payload.financial_reconciliation_status = "unreconciled"; }
     const gross = Number(payload.gross_amount ?? 0);
     const discount = Number(payload.discount_amount ?? 0);
     const net = Number(payload.net_amount ?? (gross - discount));
@@ -74,7 +97,8 @@ export async function saveModuleRecord(formData: FormData) {
     payload.net_amount = net;
   }
   if (table === "content_metrics" && !recordId) payload.source = "manual";
-  if (["programs","activities","customers","campaigns"].includes(table)) payload.updated_at = new Date().toISOString();
+  if (["programs","activities","customers","campaigns","promotions","marketing_cost_records","customer_interactions"].includes(table)) payload.updated_at = new Date().toISOString();
+  if (["promotions","marketing_cost_records","customer_interactions"].includes(table) && !recordId) payload.created_by = userId;
 
   if (recordId) {
     const { error } = await supabase.from(table).update(payload).eq("id", recordId);
@@ -88,7 +112,7 @@ export async function saveModuleRecord(formData: FormData) {
 }
 
 export async function signOut() {
-  const { supabase } = await getActor();
+  const supabase = await createClient();
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
 }
