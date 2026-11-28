@@ -128,7 +128,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: inviteData, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
       data: { display_name: displayName },
-      redirectTo: `${origin}/login`
+      redirectTo: `${origin}/accept-invite`
     });
     if (inviteError || !inviteData.user) return response({ error: inviteError?.message ?? "Undangan gagal dibuat." }, 400, origin);
 
