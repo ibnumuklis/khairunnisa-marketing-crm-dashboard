@@ -48,10 +48,10 @@ export async function saveModuleRecord(formData: FormData) {
     if (value !== null) payload[field.name] = value;
   }
 
-  if (["activities","leads","customers","action_plans"].includes(table)) {
-    if (role === "team" || !payload.owner_user_id) payload.owner_user_id = userId;
+  if (!recordId && ["activities","leads","customers","action_plans"].includes(table)) {
+    payload.owner_user_id = userId;
+    payload.created_by = userId;
   }
-  if (["activities","leads","customers","action_plans"].includes(table) && !recordId) payload.created_by = userId;
   if (table === "kpi_actuals") {
     const target = Number(payload.target_value ?? 0);
     const actual = Number(payload.actual_value ?? 0);
