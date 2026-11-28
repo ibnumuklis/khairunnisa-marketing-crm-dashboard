@@ -56,8 +56,13 @@ export async function saveModuleRecord(formData: FormData) {
   if (table === "kpi_actuals") {
     const target = Number(payload.target_value ?? 0);
     const actual = Number(payload.actual_value ?? 0);
-    if (payload.target_value !== undefined && payload.actual_value !== undefined && target !== 0) {
-      payload.achievement_rate = Math.round((actual / target) * 10000) / 100;
+    if (payload.target_value !== undefined && payload.actual_value !== undefined && target >= 0 && actual >= 0) {
+      const { data: kpiDefinition, error: kpiError } = await supabase.from("kpi_definitions").select("direction").eq("id", payload.kpi_id).maybeSingle();
+      if (kpiError || !kpiDefinition) throw new Error("Definisi KPI tidak ditemukan.");
+      const rate = kpiDefinition.direction === "lower_is_better"
+        ? (actual === 0 ? 100 : (target / actual) * 100)
+        : (target === 0 ? null : (actual / target) * 100);
+      payload.achievement_rate = rate === null ? null : Math.round(rate * 100) / 100;
     }
     if (!recordId) payload.entered_by = userId;
   }
