@@ -27,9 +27,9 @@ const searchableFields: Record<string, string[]> = {
   customer_interactions: ["channel","direction","summary","outcome"],
   programs: ["code","name"],
   activities: ["activity_code","name","status"],
-  kpi_actuals: ["period_start","period_end","notes"],
+  kpi_actuals: ["notes"],
   action_plans: ["finding","root_cause","corrective_action","status"],
-  budgets: ["fiscal_year","approval_status"],
+  budgets: ["approval_status"],
   expense_transactions: ["description","vendor","commitment_status"]
 };
 
