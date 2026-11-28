@@ -65,6 +65,8 @@ export const tableReadRoles: Record<string, string[]> = {
   campaigns:["team","spv","management"], leads:["team","spv","management"],
   customers:["team","spv","management"], transactions:["spv","management"],
   memberships:["spv","management"], content_metrics:["team","spv","management"],
+  promotions:["team","spv","management"], marketing_cost_records:["spv","management"],
+  baseline_metrics:["team","spv","management"], customer_interactions:["team","spv","management"],
   budgets:["spv","management"], expense_transactions:["spv","management"],
   action_plans:["team","spv","management"]
 };
