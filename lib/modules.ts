@@ -47,3 +47,23 @@ export const moduleRoles: Record<string, string[]> = {
   budgets:["spv","management"], expense_transactions:["spv","management"],
   action_plans:["team","spv","management"]
 };
+
+export const moduleAccess: Record<string, string[]> = {
+  "program-activity":["team","spv","management"],
+  "kpi-management":["team","spv","management"],
+  "campaign-tracker":["team","spv","management"],
+  "crm-customers":["team","spv","management"],
+  "membership":["spv","management"],
+  "content-performance":["team","spv","management"],
+  "budget-monitoring":["spv","management"],
+  "evaluation-reporting":["team","spv","management"]
+};
+export const tableReadRoles: Record<string, string[]> = {
+  programs:["team","spv","management"], activities:["team","spv","management"],
+  kpi_definitions:["team","spv","management"], kpi_actuals:["spv","management"],
+  campaigns:["team","spv","management"], leads:["team","spv","management"],
+  customers:["team","spv","management"], transactions:["spv","management"],
+  memberships:["spv","management"], content_metrics:["team","spv","management"],
+  budgets:["spv","management"], expense_transactions:["spv","management"],
+  action_plans:["team","spv","management"]
+};
