@@ -22,7 +22,8 @@ async function Panel({ panel, moduleSlug, supabase, role }: { panel: DataPanel; 
     const valueKey = field.optionValue ?? "id";
     const labelKey = field.optionLabel ?? "name";
     const { data: refRows } = await supabase.from(field.optionsTable).select(valueKey + "," + labelKey).limit(100);
-    refs.set(field.name, (refRows ?? []).map((row: Record<string,unknown>) => ({value:String(row[valueKey]),label:String(row[labelKey] ?? row[valueKey])})));
+    const optionRows = (refRows ?? []) as unknown as Record<string, unknown>[];
+    refs.set(field.name, optionRows.map((row) => ({value:String(row[valueKey]),label:String(row[labelKey] ?? row[valueKey])})));
   }
   const canWrite = (moduleRoles[panel.table] ?? []).includes(role);
   return <section className="overflow-hidden rounded-2xl border border-[#e7edf1] bg-white shadow-sm">
