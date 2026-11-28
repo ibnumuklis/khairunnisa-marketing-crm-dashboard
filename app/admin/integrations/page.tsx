@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 
 const setupLinks: Record<string, string | null> = {
-  metricool: "https://app.metricool.com/brands/connections?blogId=8412982",
+  metricool: "https://app.metricool.com/",
   meta_graph_api: "https://business.facebook.com/",
   whatsapp_cloud_api: "https://developers.facebook.com/apps/",
   google_analytics_4: "https://analytics.google.com/analytics/web/",
