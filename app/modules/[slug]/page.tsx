@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, PlusCircle, RefreshCw } from "lucide-react";
+import { ArrowLeft, PlusCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getModule, moduleRoles, type DataPanel, type ModuleField } from "@/lib/modules";
 import { saveModuleRecord } from "../actions";
@@ -40,5 +40,5 @@ export default async function ModulePage({ params }: { params: Promise<{slug:str
   if (!claimsData?.claims?.sub) redirect("/login");
   const {data:roleData} = await supabase.from("user_roles").select("role,is_active").eq("user_id",claimsData.claims.sub).maybeSingle();
   if (!roleData?.is_active) return <main className="p-10">Akun belum memiliki peran aktif.</main>;
-  return <main className="min-h-screen"><header className="bg-[#123f54] text-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[#e8c477]">KHAIRUNNISA · INTERNAL</p><p className="mt-1 text-lg font-bold">Marketing & CRM</p></div><Link href="/" className="text-sm text-white/80 hover:text-white">Dashboard</Link></div></header><div className="mx-auto max-w-7xl space-y-6 px-6 py-10"><Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-[#174b62]"><ArrowLeft size={16}/> Kembali ke dashboard</Link><div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#a77928]">OPERATIONAL WORKSPACE</p><h1 className="mt-2 text-3xl font-extrabold">{module.title}</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">{module.description}</p></div>{module.panels.map((panel)=><Panel key={panel.table} panel={panel} moduleSlug={slug} supabase={supabase} role={roleData.role}/>)}</div></main>;
+  return <main className="min-h-screen"><header className="bg-[#123f54] text-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[#e8c477]">KHAIRUNNISA · INTERNAL</p><p className="mt-1 text-lg font-bold">Marketing & CRM</p></div><Link href="/" className="text-sm text-white/80 hover:text-white">Dashboard</Link></div></header><div className="mx-auto max-w-7xl space-y-6 px-6 py-10"><Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-[#174b62]"><ArrowLeft size={16}/> Kembali ke dashboard</Link><div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#a77928]">OPERATIONAL WORKSPACE</p><h1 className="mt-2 text-3xl font-extrabold">{moduleConfig.title}</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">{moduleConfig.description}</p></div>{moduleConfig.panels.map((panel)=><Panel key={panel.table} panel={panel} moduleSlug={slug} supabase={supabase} role={roleData.role}/>)}</div></main>;
 }
