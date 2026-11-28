@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -32,6 +33,7 @@ export default function LoginPage() {
         <label className="block text-sm font-semibold">Password<input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal outline-none focus:border-[#174b62]" /></label>
         {message&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{message}</p>}
         <button disabled={loading} className="w-full rounded-xl bg-[#174b62] px-4 py-3 text-sm font-bold text-white disabled:opacity-60">{loading?"Memproses…":"Masuk"}</button>
+        <div className="text-right"><Link href="/forgot-password" className="text-xs font-semibold text-[#174b62] underline">Lupa password?</Link></div>
       </form>
       <p className="mt-6 text-xs leading-5 text-slate-400">Akses hanya untuk pengguna yang telah memperoleh akun dan izin. Jika belum memiliki akun, hubungi administrator.</p>
     </section>
