@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type AppUser = {
@@ -16,6 +17,14 @@ type AppUser = {
 
 const branches = ["AN", "CH", "FC", "GW", "PG", "PK"];
 
+async function invokeAdmin(body: Record<string, unknown>) {
+  const supabase = createClient();
+  const { data, error: invokeError } = await supabase.functions.invoke("admin-users", { body });
+  if (invokeError) throw new Error(invokeError.message);
+  if (data?.error) throw new Error(String(data.error));
+  return data;
+}
+
 export default function UserManager() {
   const [users, setUsers] = useState<AppUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,18 +37,10 @@ export default function UserManager() {
   const [selectedBranches, setSelectedBranches] = useState<string[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  async function invoke(body: Record<string, unknown>) {
-    const supabase = createClient();
-    const { data, error: invokeError } = await supabase.functions.invoke("admin-users", { body });
-    if (invokeError) throw new Error(invokeError.message);
-    if (data?.error) throw new Error(String(data.error));
-    return data;
-  }
-
   useEffect(() => {
     let active = true;
     setLoading(true);
-    invoke({ action: "list" })
+    invokeAdmin({ action: "list" })
       .then((data) => { if (active) setUsers((data.users ?? []) as AppUser[]); })
       .catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : "Daftar pengguna gagal dimuat."); })
       .finally(() => { if (active) setLoading(false); });
@@ -50,13 +51,13 @@ export default function UserManager() {
     setter(values.includes(code) ? values.filter((value) => value !== code) : [...values, code]);
   }
 
-  async function invite(event: React.FormEvent<HTMLFormElement>) {
+  async function invite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy("invite");
     setError("");
     setNotice("");
     try {
-      await invoke({ action: "invite", email, display_name: displayName, role, branch_codes: selectedBranches });
+      await invokeAdmin({ action: "invite", email, display_name: displayName, role, branch_codes: selectedBranches });
       setEmail("");
       setDisplayName("");
       setSelectedBranches([]);
@@ -74,7 +75,7 @@ export default function UserManager() {
     setError("");
     setNotice("");
     try {
-      await invoke({
+      await invokeAdmin({
         action: "update",
         user_id: user.user_id,
         display_name: user.display_name || user.email.split("@")[0],
@@ -97,7 +98,7 @@ export default function UserManager() {
     setError("");
     setNotice("");
     try {
-      await invoke({ action: "deactivate", user_id: user.user_id });
+      await invokeAdmin({ action: "deactivate", user_id: user.user_id });
       setNotice(`Akses ${user.email} berhasil dinonaktifkan.`);
       setRefreshKey((value) => value + 1);
     } catch (cause) {
