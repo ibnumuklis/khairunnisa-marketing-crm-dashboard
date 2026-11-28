@@ -48,18 +48,17 @@ export async function saveModuleRecord(formData: FormData) {
     if (value !== null) payload[field.name] = value;
   }
 
-  if (table === "activities" || table === "leads" || table === "customers") {
-    if (role === "team") payload.owner_user_id = userId;
-    else if (table !== "customers" || !payload.owner_user_id) payload.owner_user_id = userId;
+  if (["activities","leads","customers","action_plans"].includes(table)) {
+    if (role === "team" || !payload.owner_user_id) payload.owner_user_id = userId;
   }
-  if (table === "activities" || table === "leads" || table === "customers" || table === "action_plans") payload.created_by = userId;
+  if (["activities","leads","customers","action_plans"].includes(table) && !recordId) payload.created_by = userId;
   if (table === "kpi_actuals") {
     const target = Number(payload.target_value ?? 0);
     const actual = Number(payload.actual_value ?? 0);
     if (payload.target_value !== undefined && payload.actual_value !== undefined && target !== 0) {
       payload.achievement_rate = Math.round((actual / target) * 10000) / 100;
     }
-    payload.entered_by = userId;
+    if (!recordId) payload.entered_by = userId;
   }
   if (table === "transactions") {
     const gross = Number(payload.gross_amount ?? 0);
@@ -68,7 +67,8 @@ export async function saveModuleRecord(formData: FormData) {
     if (net < 0 || discount > gross) throw new Error("Nilai transaksi tidak valid: diskon tidak boleh melebihi nilai bruto.");
     payload.net_amount = net;
   }
-  if (table === "content_metrics") payload.source = "manual";
+  if (table === "content_metrics" && !recordId) payload.source = "manual";
+  if (["programs","activities","customers","campaigns"].includes(table)) payload.updated_at = new Date().toISOString();
 
   if (recordId) {
     const { error } = await supabase.from(table).update(payload).eq("id", recordId);
