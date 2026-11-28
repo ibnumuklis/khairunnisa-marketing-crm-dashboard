@@ -44,7 +44,8 @@ export const moduleRoles: Record<string, string[]> = {
   kpi_definitions:["spv","management"], kpi_actuals:["spv","management"],
   campaigns:["spv","management"], leads:["team","spv","management"],
   customers:["team","spv","management"], transactions:["spv","management"],
-  memberships:["spv","management"], content_metrics:["spv","management"],\n  promotions:["spv","management"], marketing_cost_records:["spv","management"], baseline_metrics:[], customer_interactions:["team","spv","management"],
+  memberships:["spv","management"], content_metrics:["spv","management"],
+  promotions:["spv","management"], marketing_cost_records:["spv","management"], baseline_metrics:[], customer_interactions:["team","spv","management"],
   budgets:["spv","management"], expense_transactions:["spv","management"],
   action_plans:["team","spv","management"]
 };
