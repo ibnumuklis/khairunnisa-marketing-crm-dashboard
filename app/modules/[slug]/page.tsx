@@ -25,12 +25,12 @@ const searchableFields: Record<string, string[]> = {
   baseline_metrics: ["metric_code","metric_name","data_status"],
   memberships: ["member_code","branch_code","tier","status"],
   customer_interactions: ["channel","direction","summary","outcome"],
-  programs: ["name","status"],
-  activities: ["name","status","owner_name"],
-  kpi_actuals: ["period_label","validation_status"],
-  action_plans: ["title","status"],
-  budgets: ["name","fiscal_year"],
-  expense_transactions: ["category","description","vendor"]
+  programs: ["code","name"],
+  activities: ["activity_code","name","status"],
+  kpi_actuals: ["period_start","period_end","notes"],
+  action_plans: ["finding","root_cause","corrective_action","status"],
+  budgets: ["fiscal_year","approval_status"],
+  expense_transactions: ["description","vendor","commitment_status"]
 };
 
 async function Panel({ panel, moduleSlug, supabase, role, searchParams }: { panel: DataPanel; moduleSlug: string; supabase: Awaited<ReturnType<typeof createClient>>; role: string; searchParams: Record<string,string|string[]|undefined> }) {
@@ -38,7 +38,7 @@ async function Panel({ panel, moduleSlug, supabase, role, searchParams }: { pane
   const searchParam = searchParams[`q_${panel.table}`];
   const requestedPage = Math.max(1, Number(Array.isArray(pageParam) ? pageParam[0] : pageParam) || 1);
   const rawSearch = (Array.isArray(searchParam) ? searchParam[0] : searchParam) ?? "";
-  const searchTerm = rawSearch.replace(/[%,_()]/g, " ").replace(/\\s+/g, " ").trim().slice(0,80);
+  const searchTerm = rawSearch.replace(/[%,_().]/g, " ").replace(/\\s+/g, " ").trim().slice(0,80);
   const pageSize = 50;
   let query = supabase.from(panel.table).select("*", {count:"exact"}).order(panel.orderBy ?? "created_at", {ascending:false});
   const fields = searchableFields[panel.table] ?? [];
