@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, PlusCircle, RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { getModule, type DataPanel, type ModuleField } from "@/lib/modules";
+import { getModule, moduleRoles, type DataPanel, type ModuleField } from "@/lib/modules";
 import { saveModuleRecord } from "../actions";
 
 export const dynamic = "force-dynamic";
