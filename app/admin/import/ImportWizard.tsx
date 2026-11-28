@@ -77,6 +77,12 @@ async function sha256(value: ArrayBuffer | string) {
   return toHex(await crypto.subtle.digest("SHA-256", data));
 }
 
+type DynamicUpsertClient = {
+  from: (table: string) => {
+    upsert: (rows: Row[], options: { onConflict: string }) => PromiseLike<{ error: { message: string } | null }>;
+  };
+};
+
 async function upsertInChunks(
   supabase: ReturnType<typeof createClient>,
   table: string,
@@ -84,7 +90,7 @@ async function upsertInChunks(
   onConflict: string,
   batchSize = 500
 ) {
-  const client = supabase as any;
+  const client = supabase as unknown as DynamicUpsertClient;
   for (let start = 0; start < rows.length; start += batchSize) {
     const chunk = rows.slice(start, start + batchSize);
     const { error } = await client.from(table).upsert(chunk, { onConflict });
@@ -228,7 +234,8 @@ export default function ImportWizard() {
           const campaignMap = new Map((campaignRows ?? []).map((row) => [String(row.campaign_code), String(row.id)]));
           prepared = prepared.map((row) => {
             const campaignCode = row.campaign_code ? String(row.campaign_code) : "";
-            const { campaign_code: _campaignCode, ...rest } = row;
+            const rest: Row = { ...row };
+            delete rest.campaign_code;
             return { ...rest, campaign_id: row.campaign_id ?? (campaignCode ? campaignMap.get(campaignCode) ?? null : null) };
           });
         }
@@ -312,7 +319,7 @@ export default function ImportWizard() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {counts.map((item) => (
               <div key={item.name} className="rounded-xl bg-slate-50 p-3">
-                <p className="text-xs text-slate-500">{item.name.replaceAll("_", " ")}</p>
+                <p className="text-xs text-slate-500">{item.name.replace(/_/g, " ")}</p>
                 <p className="mt-1 text-xl font-bold tabular-nums">{item.count.toLocaleString("id-ID")}</p>
                 <p className="text-[11px] text-slate-400">baris</p>
               </div>
