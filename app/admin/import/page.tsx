@@ -25,8 +25,8 @@ export default async function AdminImportPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-600">Khairunnisa · Management</p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">Data Import Center</h1>
-          <p className="mt-1 text-sm text-slate-600">Impor baseline CRM, transaksi, leads, konten, campaign, promosi, dan biaya 2026.</p>
+          <h1 className="mt-2 text-2xl font-bold text-slate-900">Data Pack Validator</h1>
+          <p className="mt-1 text-sm text-slate-600">Validasi lokal paket CRM, transaksi, leads, konten, campaign, promosi, dan biaya. Mode dry-run; tidak ada perubahan database.</p>
         </div>
         <Link href="/" className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700">Kembali ke dashboard</Link>
       </div>
