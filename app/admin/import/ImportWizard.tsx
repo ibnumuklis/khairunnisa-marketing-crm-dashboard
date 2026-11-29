@@ -7,6 +7,7 @@ type Row = Record<string, unknown>;
 type DatasetName =
   | "campaigns"
   | "customers"
+  | "memberships"
   | "leads"
   | "transactions"
   | "content_metrics"
@@ -27,6 +28,7 @@ type ImportPack = {
 const order: DatasetName[] = [
   "campaigns",
   "customers",
+  "memberships",
   "leads",
   "transactions",
   "content_metrics",
@@ -38,6 +40,7 @@ const order: DatasetName[] = [
 const sourceTypes: Record<DatasetName, string> = {
   campaigns: "campaigns",
   customers: "order_history",
+  memberships: "membership",
   leads: "lead_history",
   transactions: "order_history",
   content_metrics: "content_metrics",
@@ -49,6 +52,7 @@ const sourceTypes: Record<DatasetName, string> = {
 const tableNames: Record<DatasetName, string> = {
   campaigns: "campaigns",
   customers: "customers",
+  memberships: "memberships",
   leads: "leads",
   transactions: "transactions",
   content_metrics: "content_metrics",
@@ -60,6 +64,7 @@ const tableNames: Record<DatasetName, string> = {
 const conflictTargets: Record<DatasetName, string> = {
   campaigns: "campaign_code",
   customers: "phone_normalized",
+  memberships: "member_code",
   leads: "source_record_id",
   transactions: "source_record_id",
   content_metrics: "platform,account_name,external_id",
@@ -209,7 +214,7 @@ export default function ImportWizard() {
           prepared = prepared.map((row) => ({ ...row, created_by: authData.user.id }));
         }
 
-        if (name === "leads" || name === "transactions") {
+        if (name === "leads" || name === "transactions" || name === "memberships") {
           const customerMap = new Map<string, string>();
           for (let offset = 0; ; offset += 1000) {
             const { data, error: customerError } = await supabase
@@ -222,10 +227,11 @@ export default function ImportWizard() {
             }
             if (!data || data.length < 1000) break;
           }
-          prepared = prepared.map((row) => ({
-            ...row,
-            customer_id: row.customer_id ?? (row.phone_normalized ? customerMap.get(String(row.phone_normalized)) ?? null : null)
-          }));
+          prepared = prepared.map((row) => {
+            const customerId = row.customer_id ?? (row.phone_normalized ? customerMap.get(String(row.phone_normalized)) ?? null : null);
+            if (name === "memberships" && !customerId) throw new Error("Membership tidak dapat diimpor: customer_id tidak ditemukan. Sertakan phone_normalized yang cocok dengan Master Customer.");
+            return { ...row, customer_id: customerId };
+          });
         }
 
         if (name === "promotions" || name === "marketing_cost_records") {
