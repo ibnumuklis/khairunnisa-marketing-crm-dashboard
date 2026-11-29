@@ -83,6 +83,24 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = String(body.action ?? "");
+  const actualProjectRef = (() => {
+    try {
+      return new URL(supabaseUrl).hostname.split(".")[0];
+    } catch {
+      return "";
+    }
+  })();
+  const stagingMutationsEnabled =
+    Deno.env.get("APP_DATA_ENV") === "staging" &&
+    Deno.env.get("ALLOW_STAGING_ADMIN_MUTATIONS") === "true" &&
+    Boolean(Deno.env.get("STAGING_SUPABASE_PROJECT_REF")) &&
+    Deno.env.get("STAGING_SUPABASE_PROJECT_REF") === actualProjectRef;
+
+  if (action !== "list" && !stagingMutationsEnabled) {
+    return response({
+      error: "Mode aman aktif: perubahan akun dinonaktifkan. Mutasi hanya boleh dilakukan pada proyek Supabase staging terpisah yang project ref-nya telah diverifikasi."
+    }, 403, origin);
+  }
 
   if (action === "list") {
     const { data: authUsers, error: usersError } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 200 });
