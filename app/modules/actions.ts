@@ -90,11 +90,20 @@ export async function saveModuleRecord(formData: FormData) {
   }
   if (table === "transactions") {
     if (!recordId) { payload.revenue_eligible = false; payload.financial_reconciliation_status = "unreconciled"; }
-    const gross = Number(payload.gross_amount ?? 0);
-    const discount = Number(payload.discount_amount ?? 0);
-    const net = Number(payload.net_amount ?? (gross - discount));
-    if (net < 0 || discount > gross) throw new Error("Nilai transaksi tidak valid: diskon tidak boleh melebihi nilai bruto.");
-    payload.net_amount = net;
+    const grossValue = payload.gross_amount;
+    const discountValue = payload.discount_amount;
+    if (grossValue === undefined || grossValue === null) {
+      payload.gross_amount = null;
+      payload.discount_amount = discountValue ?? null;
+      payload.net_amount = null;
+    } else {
+      const gross = Number(grossValue);
+      const discount = Number(discountValue ?? 0);
+      const net = Number(payload.net_amount ?? (gross - discount));
+      if (net < 0 || discount > gross) throw new Error("Nilai transaksi tidak valid: diskon tidak boleh melebihi nilai bruto.");
+      payload.discount_amount = discount;
+      payload.net_amount = net;
+    }
   }
   if (table === "content_metrics" && !recordId) payload.source = "manual";
   if (["programs","activities","customers","campaigns","promotions","marketing_cost_records","customer_interactions"].includes(table)) payload.updated_at = new Date().toISOString();
