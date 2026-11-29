@@ -66,7 +66,16 @@ async function Panel({ panel, moduleSlug, supabase, role, searchParams }: { pane
     const optionRows = (refRows ?? []) as unknown as Record<string, unknown>[];
     refs.set(field.name, optionRows.map((row) => ({value:String(row[valueKey]),label:String(row[labelKey] ?? row[valueKey])})));
   }
-  const canWrite = (moduleRoles[panel.table] ?? []).includes(role);
+  const configuredSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const actualProjectRef = configuredSupabaseUrl ? new URL(configuredSupabaseUrl).hostname.split(".")[0] : "";
+  const expectedProjectRef = process.env.STAGING_SUPABASE_PROJECT_REF;
+  const canWriteOnIsolatedStaging =
+    process.env.APP_DATA_ENV === "staging" &&
+    Boolean(expectedProjectRef) &&
+    actualProjectRef === expectedProjectRef &&
+    process.env.VERCEL_ENV !== "production" &&
+    actualProjectRef !== "dbfiannawsefzxpvxpik";
+  const canWrite = (moduleRoles[panel.table] ?? []).includes(role) && canWriteOnIsolatedStaging;
   return <section className="overflow-hidden rounded-2xl border border-[#e7edf1] bg-white shadow-sm">
     <div className="border-b border-[#edf1f3] px-5 py-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-bold">{panel.title}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{panel.description}</p></div><span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500">{count ?? 0} data · halaman {currentPage}/{totalPages}</span></div>
     {fields.length>0 && <form method="get" action={`/modules/${moduleSlug}`} className="mt-4 flex max-w-xl gap-2"><input type="search" name={`q_${panel.table}`} defaultValue={rawSearch} placeholder={`Cari ${panel.title.toLowerCase()}…`} className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm"/><button className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-[#174b62]">Cari</button></form>}</div>
