@@ -25,7 +25,7 @@ Branding: Khairunnisa.
 - The primary Khairunnisa account has an active `management` role.
 - The `admin-users` Edge Function is active and JWT verification is enabled.
 - The `transactions` amount fields now allow NULL to distinguish unknown source values from actual zero amounts. Existing rows were not changed by this migration.
-- Security Advisor currently reports one warning: leaked-password protection is disabled. Health Advisor reports no lints. Performance Advisor reports unused indexes; reassess after real workload rather than removing indexes pre-emptively.
+- The Supabase organization is currently on the Free plan. Security Advisor reports leaked-password protection disabled; Supabase documentation states this control is available on Pro and above. Health Advisor reports no lints. Performance Advisor reports unused indexes; reassess after real workload rather than removing indexes pre-emptively.
 - No baseline import batches have been written to the database yet.
 
 ### Implemented application capabilities
@@ -60,15 +60,17 @@ Eight providers are registered but still require action: iPOS 5 Professional, Me
 ## Release blockers and remaining work
 
 1. Make the GitHub repository private and review collaborator access before importing production customer data.
-2. Confirm the correct Vercel account/project is connected to the management tooling.
-3. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production (not Preview only).
-4. Confirm the Production branch strategy and merge the reviewed application into `main` only after release gates pass.
-5. Enable Supabase Auth leaked-password protection.
-6. Perform end-to-end login and RLS tests using separate Team, SPV, and Management accounts.
-7. Upload and run the prepared baseline import pack through the Management-only Data Import Center; verify import batches, row counts, duplicates, and import issues.
-8. Obtain individual membership roster and verified member transactions before populating member records.
-9. Authorize and implement each external integration; run read-only test syncs first.
-10. Complete backup/restore test, privacy notice, retention/deletion workflow, monitoring, incident response, and operational user documentation.
+2. Upgrade Vercel from Hobby to Pro or move to another commercially permitted host; Vercel Hobby is restricted to personal/non-commercial use.
+3. Upgrade Supabase from Free to Pro for a production business database with no inactivity pausing, daily backups, and leaked-password protection; or explicitly accept the Free-plan operational risks and manually maintain backups.
+4. Confirm the correct Vercel account/project is connected to the management tooling.
+5. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production (not Preview only).
+6. Confirm the Production branch strategy and merge the reviewed application into `main` only after release gates pass.
+7. Enable Supabase Auth leaked-password protection after the plan supports it.
+8. Perform end-to-end login and RLS tests using separate Team, SPV, and Management accounts.
+9. Upload and run the prepared baseline import pack through the Management-only Data Import Center; verify import batches, row counts, duplicates, and import issues.
+10. Obtain individual membership roster and verified member transactions before populating member records.
+11. Authorize and implement each external integration; run read-only test syncs first.
+12. Complete backup/restore test, privacy notice, retention/deletion workflow, monitoring, incident response, and operational user documentation.
 
 ## Data protection and financial controls
 - No data in Production should be deleted as part of the deployment workflow.
