@@ -11,7 +11,7 @@ test("accepts a valid synthetic package without retaining source values", () => 
   assert.equal(result.valid, true);
   assert.equal(result.totalRows, 5);
   assert.equal(result.containsSensitiveData, true);
-  assert.deepEqual(result.datasets.map((item) => item.name), ["customers", "transactions", "campaigns"]);
+  assert.deepEqual(result.datasets.map((item) => item.name), ["campaigns", "customers", "transactions"]);
   assert.equal(JSON.stringify(result).includes("Synthetic Customer One"), false);
   assert.equal(JSON.stringify(result).includes("SYNTHETIC-CONTACT-001"), false);
 });
