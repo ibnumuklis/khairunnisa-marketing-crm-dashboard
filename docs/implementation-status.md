@@ -1,55 +1,79 @@
-# Implementation Status
+# Implementation Status — Khairunnisa Marketing & CRM
 
-## Completed in develop
-- Repository initialized with isolated `develop` branch; `main` remains unchanged.
-- Next.js App Router + TypeScript dashboard implemented.
-- Eight role-aware operational workspaces implemented:
-  1. Program & Activity Tracker
-  2. KPI Management
-  3. Campaign Tracker
-  4. CRM Customer Management
-  5. Membership & Acquisition
-  6. Content Performance
-  7. Budget Monitoring
-  8. Evaluation & Reporting
-- Dynamic module forms and tables support create/update operations, with server-side validation and role checks.
-- Dashboard KPI cards and a role-scoped reporting summary implemented.
-- Supabase browser/server helpers, session-refresh middleware, sign-in/sign-out, and server-side claim/role validation added.
-- Role matrix and table-level read/write access implemented for Team, SPV, and Management.
-- Supabase project connected: `dbfiannawsefzxpvxpik` in organization Markom Khairunnisa.
-- Database schema created: 15 public tables, all with RLS enabled.
-- Six strategic programs seeded in `programs`.
-- Six FY2027 budget placeholders seeded as `draft` with zero approved amount.
-- Management-only budget approval enforced by database trigger.
-- Audit log writes restricted to trusted server-side processes.
-- Documentation added for module operations, privacy/access administration, and integration readiness.
-- GitHub Actions CI added for lint, typecheck, and production build.
+Last reviewed: 29 November 2026  
+Product scope: Internal Marketing & CRM Dashboard for Khairunnisa.  
+Selected release strategy: Direct production after all release gates pass.  
+Branding: Khairunnisa.
 
-## Latest verification
-- GitHub Actions run for commit `559fc9b20d3112e53a40f084b220f85f3ad6eb0f`: **passed**.
-  - ESLint: passed.
-  - TypeScript typecheck: passed.
-  - Next.js production build: passed (Next.js 15.5.29).
-- Supabase Security Advisor: no findings.
-- Supabase Health Advisor: no findings.
-- Confirmed 15 public tables with RLS enabled, six program records, six FY2027 draft budget rows, and zero assigned user roles.
-- Performance Advisor reports unused indexes because the database has no operational query workload yet; reassess after usage and query-plan observation.
+## Current verified state
 
-## Handoff
-- Draft pull request: https://github.com/ibnumuklis/khairunnisa-marketing-crm-dashboard/pull/1
-- The PR is not merged. The `main` branch is unchanged.
-- Vercel project creation was attempted for the connected team but returned HTTP 403 (permission denied). No preview or production deployment was created.
-- The GitHub repository is currently public. Change repository visibility to **Private** and review collaborators before entering business/customer data.
-- Supabase Auth users and `user_roles` assignments have not been provisioned. Access remains unavailable until named users receive active roles.
+### Repository and deployment
+- Repository: `ibnumuklis/khairunnisa-marketing-crm-dashboard`.
+- The application source is in `develop`; the default `main` branch currently contains only the initial README and has not been updated with the application.
+- Pull request #1 from `develop` to `main` remains unmerged.
+- GitHub Actions for the latest reviewed `develop` application changes passed lint, TypeScript typecheck, and Next.js production build.
+- Vercel Git status reported a successful Preview build for the latest reviewed `develop` commit.
+- Production deployment is not yet verified or released. Do not merge the application into `main` until Production environment variables, repository privacy, and the correct Vercel project/account access are confirmed.
+- The Vercel management connector currently cannot enumerate the Khairunnisa project even though GitHub reports a successful Vercel Preview status. Reconnect or authorize the Vercel account that owns the project before managing Production settings through the API.
 
-## Not yet completed
-- Preview deployment and production deployment.
-- End-to-end authentication/RLS testing with separate Team, SPV, and Management accounts.
-- User administration UI and formal approval workflow.
-- POS, Meta/Instagram, WhatsApp Business, membership-platform, and finance/accounting integrations.
-- CSV import/export, bulk reconciliation, file attachments, notifications, and advanced analytical charts.
-- Approved KPI targets, named PIC assignments, and final budget allocations.
-- Production privacy notice, retention/deletion workflow, backup/restore test, and go-live approval.
+### Supabase
+- Project: `dbfiannawsefzxpvxpik`, organization `Markom Khairunnisa`.
+- PostgreSQL 17 is active.
+- 23 public tables are present; RLS is enabled on all 23.
+- Six strategic programs are seeded.
+- Six FY2027 budget rows remain `draft`; approved amount remains zero.
+- The primary Khairunnisa account has an active `management` role.
+- The `admin-users` Edge Function is active and JWT verification is enabled.
+- The `transactions` amount fields now allow NULL to distinguish unknown source values from actual zero amounts. Existing rows were not changed by this migration.
+- Security Advisor currently reports one warning: leaked-password protection is disabled. Health Advisor reports no lints. Performance Advisor reports unused indexes; reassess after real workload rather than removing indexes pre-emptively.
+- No baseline import batches have been written to the database yet.
 
-## Important
-The Rp96,000,000 figure discussed in planning is a proposed simulation, not an approved budget. The database budget rows remain draft with zero approved amount. No real customer or transaction data has been seeded.
+### Implemented application capabilities
+- Next.js App Router + TypeScript dashboard.
+- Authentication and role-aware access for Team, SPV, and Management.
+- Eight operational workspaces: Program & Activity Tracker, KPI Management, Campaign Tracker, CRM Customer Management, Membership & Acquisition, Content Performance, Budget Monitoring, and Evaluation & Reporting.
+- Dynamic create/update forms, paginated tables, search, role checks, and server-side validation.
+- Management-only user administration through the `admin-users` Edge Function.
+- Management-only Data Import Center using version-1 JSON import packs.
+- Import support for customers, memberships, leads, transactions, campaigns, promotions, marketing costs, content metrics, and baseline metrics.
+- Imported transactions are marked unreconciled and excluded from revenue by default.
+- Customer communication consent defaults to `unknown`; outbound marketing is blocked unless `opted_in` evidence is present and no opt-out exists.
+- Integration status center exists; it does not itself establish live OAuth/API connections.
+
+## Baseline import preparation
+
+A source-based import pack has been prepared outside the repository:
+- 4,504 customer profiles from the order-history extraction workbook.
+- 5,474 order-history rows, of which 1,155 contain an extracted source amount and 4,319 have no amount.
+- 6 campaign register rows, 3 promotion rows, 4 marketing-cost rows, and 15 baseline metric rows.
+- The import pack preserves data-quality notes and source references.
+- All imported source amounts remain unreconciled; `gross_amount`, `discount_amount`, and `net_amount` remain NULL until verified against POS/finance.
+- Customer consent remains unknown.
+- Membership individual records are not included because the available source only reports 300 cards created; no individual member roster was found.
+- Instagram reach, engaged accounts, and Jan-Nov publication counts are recorded as not available where no verified account Insights export exists.
+- The source order PDF extraction is partial: 100 of 180 pages were processed in the workbook. The resulting data must not be described as a complete customer population.
+
+## External integrations
+
+Eight providers are registered but still require action: iPOS 5 Professional, Meta Graph API/Instagram, Metricool, WhatsApp Business Cloud API, GA4, Google Ads, membership source, and finance/accounting source. No live external sync is currently verified. Provider account authorization, app credentials, scopes, API/export specifications, and test runs remain required.
+
+## Release blockers and remaining work
+
+1. Make the GitHub repository private and review collaborator access before importing production customer data.
+2. Confirm the correct Vercel account/project is connected to the management tooling.
+3. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production (not Preview only).
+4. Confirm the Production branch strategy and merge the reviewed application into `main` only after release gates pass.
+5. Enable Supabase Auth leaked-password protection.
+6. Perform end-to-end login and RLS tests using separate Team, SPV, and Management accounts.
+7. Upload and run the prepared baseline import pack through the Management-only Data Import Center; verify import batches, row counts, duplicates, and import issues.
+8. Obtain individual membership roster and verified member transactions before populating member records.
+9. Authorize and implement each external integration; run read-only test syncs first.
+10. Complete backup/restore test, privacy notice, retention/deletion workflow, monitoring, incident response, and operational user documentation.
+
+## Data protection and financial controls
+- No data in Production should be deleted as part of the deployment workflow.
+- Do not send marketing messages to records with unknown or revoked consent.
+- Do not count extracted order values as revenue until POS/finance reconciliation is complete.
+- Do not treat unclassified operating expenses as marketing spend.
+- Do not treat draft FY2027 budget values as approved budget.
+- No payment gateway or financial transaction processing is enabled or authorized.
