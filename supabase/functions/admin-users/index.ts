@@ -94,7 +94,8 @@ Deno.serve(async (req: Request) => {
     Deno.env.get("APP_DATA_ENV") === "staging" &&
     Deno.env.get("ALLOW_STAGING_ADMIN_MUTATIONS") === "true" &&
     Boolean(Deno.env.get("STAGING_SUPABASE_PROJECT_REF")) &&
-    Deno.env.get("STAGING_SUPABASE_PROJECT_REF") === actualProjectRef;
+    Deno.env.get("STAGING_SUPABASE_PROJECT_REF") === actualProjectRef &&
+    actualProjectRef !== "dbfiannawsefzxpvxpik";
 
   if (action !== "list" && !stagingMutationsEnabled) {
     return response({
