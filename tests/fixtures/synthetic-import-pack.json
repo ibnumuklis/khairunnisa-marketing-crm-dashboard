@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "generated_at": "2026-11-29T00:00:00.000Z",
+  "datasets": {
+    "customers": [
+      {
+        "customer_code": "SYN-C-001",
+        "full_name": "Synthetic Customer One",
+        "phone_normalized": "SYNTHETIC-CONTACT-001",
+        "consent_status": "unknown",
+        "communication_opt_out": false
+      },
+      {
+        "customer_code": "SYN-C-002",
+        "full_name": "Synthetic Customer Two",
+        "phone_normalized": "SYNTHETIC-CONTACT-002",
+        "consent_status": "unknown",
+        "communication_opt_out": false
+      }
+    ],
+    "transactions": [
+      {
+        "source_record_id": "SYN-TXN-001",
+        "customer_id": null,
+        "source_amount": null
+      },
+      {
+        "source_record_id": "SYN-TXN-002",
+        "customer_id": null,
+        "source_amount": null
+      }
+    ],
+    "campaigns": [
+      {
+        "campaign_code": "SYN-CMP-001",
+        "name": "Synthetic QA Campaign"
+      }
+    ]
+  },
+  "data_quality_notes": []
+}
