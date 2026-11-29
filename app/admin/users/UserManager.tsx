@@ -26,6 +26,7 @@ async function invokeAdmin(body: Record<string, unknown>) {
 }
 
 export default function UserManager() {
+  const mutationsDisabled = true;
   const [users, setUsers] = useState<AppUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
@@ -114,6 +115,7 @@ export default function UserManager() {
 
   return (
     <div className="space-y-6">
+      <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950">Mode staging aman: daftar pengguna hanya dapat dilihat. Undangan, perubahan role/cabang, dan penonaktifan akun dinonaktifkan sampai proyek Supabase staging terpisah diverifikasi.</p>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
 
@@ -122,13 +124,13 @@ export default function UserManager() {
         <p className="mt-1 text-sm text-slate-600">Akun dibuat melalui undangan email. Password ditentukan sendiri oleh pengguna saat aktivasi.</p>
         <form onSubmit={invite} className="mt-4 grid gap-4 md:grid-cols-2">
           <label className="text-sm font-semibold text-slate-700">Email
-            <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 p-3 font-normal" />
+            <input type="email" required disabled={mutationsDisabled} value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 p-3 font-normal" />
           </label>
           <label className="text-sm font-semibold text-slate-700">Nama tampilan
-            <input required minLength={2} maxLength={80} value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 p-3 font-normal" />
+            <input required minLength={2} maxLength={80} disabled={mutationsDisabled} value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 p-3 font-normal" />
           </label>
           <label className="text-sm font-semibold text-slate-700">Role
-            <select value={role} onChange={(event) => setRole(event.target.value as "team" | "spv")} className="mt-1 w-full rounded-xl border border-slate-200 p-3 font-normal">
+            <select disabled={mutationsDisabled} value={role} onChange={(event) => setRole(event.target.value as "team" | "spv")} className="mt-1 w-full rounded-xl border border-slate-200 p-3 font-normal">
               <option value="team">Team</option>
               <option value="spv">SPV</option>
             </select>
@@ -138,14 +140,14 @@ export default function UserManager() {
             <div className="mt-1 flex flex-wrap gap-3">
               {branches.map((code) => (
                 <label key={code} className="flex items-center gap-2 text-sm text-slate-700">
-                  <input type="checkbox" checked={selectedBranches.includes(code)} onChange={() => toggleBranch(code, selectedBranches, setSelectedBranches)} />
+                  <input type="checkbox" disabled={mutationsDisabled} checked={selectedBranches.includes(code)} onChange={() => toggleBranch(code, selectedBranches, setSelectedBranches)} />
                   {code}
                 </label>
               ))}
             </div>
           </fieldset>
           <div className="md:col-span-2">
-            <button disabled={busy === "invite" || selectedBranches.length === 0} className="rounded-xl bg-[#174b62] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">
+            <button disabled={mutationsDisabled || busy === "invite" || selectedBranches.length === 0} className="rounded-xl bg-[#174b62] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">
               {busy === "invite" ? "Mengirim undangan…" : "Kirim undangan"}
             </button>
           </div>
@@ -178,10 +180,10 @@ export default function UserManager() {
                   <>
                     <div className="mt-4 grid gap-3 md:grid-cols-2">
                       <label className="text-xs font-semibold text-slate-600">Nama tampilan
-                        <input value={user.display_name} onChange={(event) => updateUser(user.user_id, { display_name: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-sm font-normal" />
+                        <input disabled={mutationsDisabled} value={user.display_name} onChange={(event) => updateUser(user.user_id, { display_name: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-sm font-normal" />
                       </label>
                       <label className="text-xs font-semibold text-slate-600">Role
-                        <select value={user.role ?? "team"} onChange={(event) => updateUser(user.user_id, { role: event.target.value as "team" | "spv" })} className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-sm font-normal">
+                        <select disabled={mutationsDisabled} value={user.role ?? "team"} onChange={(event) => updateUser(user.user_id, { role: event.target.value as "team" | "spv" })} className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-sm font-normal">
                           <option value="team">Team</option>
                           <option value="spv">SPV</option>
                         </select>
@@ -192,19 +194,19 @@ export default function UserManager() {
                       <div className="flex flex-wrap gap-3">
                         {branches.map((code) => (
                           <label key={code} className="flex items-center gap-2 text-xs text-slate-700">
-                            <input type="checkbox" checked={user.branch_codes.includes(code)} onChange={() => updateUser(user.user_id, { branch_codes: user.branch_codes.includes(code) ? user.branch_codes.filter((item) => item !== code) : [...user.branch_codes, code] })} />
+                            <input type="checkbox" disabled={mutationsDisabled} checked={user.branch_codes.includes(code)} onChange={() => updateUser(user.user_id, { branch_codes: user.branch_codes.includes(code) ? user.branch_codes.filter((item) => item !== code) : [...user.branch_codes, code] })} />
                             {code}
                           </label>
                         ))}
                       </div>
                     </fieldset>
                     <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-slate-600">
-                      <input type="checkbox" checked={user.is_active} onChange={(event) => updateUser(user.user_id, { is_active: event.target.checked })} />
+                      <input type="checkbox" disabled={mutationsDisabled} checked={user.is_active} onChange={(event) => updateUser(user.user_id, { is_active: event.target.checked })} />
                       Akses dashboard aktif
                     </label>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button type="button" onClick={() => saveUser(user)} disabled={busy === user.user_id || user.branch_codes.length === 0} className="rounded-lg bg-[#174b62] px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{busy === user.user_id ? "Menyimpan…" : "Simpan perubahan"}</button>
-                      {user.is_active && <button type="button" onClick={() => deactivateUser(user)} disabled={busy === user.user_id} className="rounded-lg border border-red-200 px-4 py-2 text-xs font-semibold text-red-700 disabled:opacity-50">Nonaktifkan akses</button>}
+                      <button type="button" onClick={() => saveUser(user)} disabled={mutationsDisabled || busy === user.user_id || user.branch_codes.length === 0} className="rounded-lg bg-[#174b62] px-4 py-2 text-xs font-bold text-white disabled:opacity-50">{busy === user.user_id ? "Menyimpan…" : "Simpan perubahan"}</button>
+                      {user.is_active && <button type="button" onClick={() => deactivateUser(user)} disabled={mutationsDisabled || busy === user.user_id} className="rounded-lg border border-red-200 px-4 py-2 text-xs font-semibold text-red-700 disabled:opacity-50">Nonaktifkan akses</button>}
                     </div>
                   </>
                 )}
