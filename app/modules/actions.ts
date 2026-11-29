@@ -31,8 +31,9 @@ function assertStagingWriteAccess() {
   const actualProjectRef = configuredUrl ? new URL(configuredUrl).hostname.split(".")[0] : "";
   const isExplicitStaging = process.env.APP_DATA_ENV === "staging";
   const isProductionDeployment = process.env.VERCEL_ENV === "production";
+  const isCurrentSharedProject = actualProjectRef === "dbfiannawsefzxpvxpik";
 
-  if (!isExplicitStaging || !expectedProjectRef || actualProjectRef !== expectedProjectRef || isProductionDeployment) {
+  if (!isExplicitStaging || !expectedProjectRef || actualProjectRef !== expectedProjectRef || isProductionDeployment || isCurrentSharedProject) {
     throw new Error("Mode aman aktif: perubahan data dinonaktifkan. Penulisan hanya boleh diaktifkan pada proyek Supabase staging terpisah yang project ref-nya telah diverifikasi.");
   }
 }
