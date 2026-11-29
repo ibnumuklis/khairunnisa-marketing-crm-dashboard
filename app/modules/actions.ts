@@ -25,7 +25,20 @@ async function getActor() {
   return { supabase, userId, role: roleData.role as string };
 }
 
+function assertStagingWriteAccess() {
+  const configuredUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const expectedProjectRef = process.env.STAGING_SUPABASE_PROJECT_REF;
+  const actualProjectRef = configuredUrl ? new URL(configuredUrl).hostname.split(".")[0] : "";
+  const isExplicitStaging = process.env.APP_DATA_ENV === "staging";
+  const isProductionDeployment = process.env.VERCEL_ENV === "production";
+
+  if (!isExplicitStaging || !expectedProjectRef || actualProjectRef !== expectedProjectRef || isProductionDeployment) {
+    throw new Error("Mode aman aktif: perubahan data dinonaktifkan. Penulisan hanya boleh diaktifkan pada proyek Supabase staging terpisah yang project ref-nya telah diverifikasi.");
+  }
+}
+
 export async function saveModuleRecord(formData: FormData) {
+  assertStagingWriteAccess();
   const slug = String(formData.get("module") ?? "");
   const table = String(formData.get("table") ?? "");
   const recordId = String(formData.get("record_id") ?? "");
