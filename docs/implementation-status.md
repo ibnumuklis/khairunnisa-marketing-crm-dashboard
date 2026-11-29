@@ -2,7 +2,7 @@
 
 Last reviewed: 29 November 2026  
 Product scope: Internal Marketing & CRM Dashboard for Khairunnisa.  
-Selected release strategy: Direct production after all release gates pass.  
+Selected release strategy: Direct production only after all release gates pass; current operating mode is staging/read-only.  
 Branding: Khairunnisa.
 
 ## Current verified state
@@ -14,8 +14,7 @@ Branding: Khairunnisa.
 - GitHub Actions for the latest reviewed `develop` application changes passed lint, TypeScript typecheck, and Next.js production build.
 - Vercel Git status reported a successful Preview build for the latest reviewed `develop` commit.
 - Production deployment is not yet verified or released. Do not merge the application into `main` until Production environment variables, repository privacy, and the correct Vercel project/account access are confirmed.
-- The connected Vercel account currently exposes only the `nexora-digital` and `waroeng-suramadu-demo` projects; the Khairunnisa project is not available for environment-variable inspection or deployment management through this connection. GitHub's Vercel status check for the reviewed Preview commit succeeded, but the actual project settings still need the correct Vercel account connection.
-- The Vercel management connector currently cannot enumerate the Khairunnisa project even though GitHub reports a successful Vercel Preview status. Reconnect or authorize the Vercel account that owns the project before managing Production settings through the API.
+- The connected Vercel account currently exposes only `nexora-digital` and `waroeng-suramadu-demo`; the Khairunnisa project is not available for environment-variable inspection or deployment management through this connection. GitHub's Vercel status check for the reviewed Preview commit succeeded, but the actual project settings still need the correct Vercel account connection.
 
 ### Supabase
 - Project: `dbfiannawsefzxpvxpik`, organization `Markom Khairunnisa`.
@@ -36,25 +35,21 @@ Branding: Khairunnisa.
 - Authentication and role-aware access for Team, SPV, and Management.
 - Eight operational workspaces: Program & Activity Tracker, KPI Management, Campaign Tracker, CRM Customer Management, Membership & Acquisition, Content Performance, Budget Monitoring, and Evaluation & Reporting.
 - Dynamic create/update forms, paginated tables, search, role checks, and server-side validation.
-- Management-only user administration through the `admin-users` Edge Function.
+- Management-only, read-only user directory. Invite/update/deactivate mutations are blocked on the current shared project by the `admin-users` Edge Function.
 - Management-only Data Pack Validator using version-1 JSON import packs; validation runs locally in the browser and does not send row values to the application server or Supabase.
 - Database import is deliberately disabled until an isolated Supabase staging project is provisioned and verified.
-- Imported transactions are marked unreconciled and excluded from revenue by default.
+- Future imported transactions must remain unreconciled and excluded from revenue until POS/finance reconciliation is completed.
 - Customer communication consent defaults to `unknown`; outbound marketing is blocked unless `opted_in` evidence is present and no opt-out exists.
 - Integration status center exists; it does not itself establish live OAuth/API connections.
 
-## Baseline import preparation
+## Baseline data handling
 
-A source-based import pack has been prepared outside the repository:
-- 4,504 customer profiles from the order-history extraction workbook.
-- 5,474 order-history rows, of which 1,155 contain an extracted source amount and 4,319 have no amount.
-- 6 campaign register rows, 3 promotion rows, 4 marketing-cost rows, and 15 baseline metric rows.
-- The import pack preserves data-quality notes and source references.
-- All imported source amounts remain unreconciled; `gross_amount`, `discount_amount`, and `net_amount` remain NULL until verified against POS/finance.
-- Customer consent remains unknown.
-- Membership individual records are not included because the available source only reports 300 cards created; no individual member roster was found.
-- Instagram reach, engaged accounts, and Jan-Nov publication counts are recorded as not available where no verified account Insights export exists.
-- The source order PDF extraction is partial: 100 of 180 pages were processed in the workbook. The resulting data must not be described as a complete customer population.
+- Historical baseline source files were reviewed, but no customer, lead, membership, transaction, campaign, content, or financial baseline rows have been imported into Supabase.
+- A source-derived package prepared earlier contains personal and commercial records. It remains outside the repository and must not be uploaded to the current shared Supabase project or any Preview deployment.
+- The current Data Pack Validator checks JSON version, dataset structure, row shape, and duplicate-key indicators locally in the browser. It does not send row values to the application server or Supabase.
+- Automated tests use a synthetic fixture only; test values are not real customer identities or phone numbers.
+- The available membership source reports 300 cards created but does not provide an individual member roster. No synthetic member records are to be created to fill that gap.
+- The current order-history extraction is incomplete and unreconciled. Do not use it as a complete customer population, final omzet, or recognized revenue.
 
 ## External integrations
 
