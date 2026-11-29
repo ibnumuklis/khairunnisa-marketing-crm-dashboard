@@ -14,6 +14,7 @@ Branding: Khairunnisa.
 - GitHub Actions for the latest reviewed `develop` application changes passed lint, TypeScript typecheck, and Next.js production build.
 - Vercel Git status reported a successful Preview build for the latest reviewed `develop` commit.
 - Production deployment is not yet verified or released. Do not merge the application into `main` until Production environment variables, repository privacy, and the correct Vercel project/account access are confirmed.
+- The connected Vercel account currently exposes only the `nexora-digital` and `waroeng-suramadu-demo` projects; the Khairunnisa project is not available for environment-variable inspection or deployment management through this connection. GitHub's Vercel status check for the reviewed Preview commit succeeded, but the actual project settings still need the correct Vercel account connection.
 - The Vercel management connector currently cannot enumerate the Khairunnisa project even though GitHub reports a successful Vercel Preview status. Reconnect or authorize the Vercel account that owns the project before managing Production settings through the API.
 
 ### Supabase
