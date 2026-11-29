@@ -25,8 +25,8 @@ export default async function AdminUsersPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-600">Khairunnisa · Management</p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">Pengelolaan Pengguna</h1>
-          <p className="mt-1 text-sm text-slate-600">Undang Team dan SPV, tetapkan cabang, serta kelola status akses.</p>
+          <h1 className="mt-2 text-2xl font-bold text-slate-900">Pengguna · Read-only</h1>
+          <p className="mt-1 text-sm text-slate-600">Daftar akun dan status akses untuk pemeriksaan. Perubahan akun dinonaktifkan dalam safe mode.</p>
         </div>
         <Link href="/" className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700">Kembali ke dashboard</Link>
       </div>
